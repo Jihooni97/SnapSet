@@ -57,6 +57,23 @@ final class SnapSetTests: XCTestCase {
         XCTAssertEqual(try Data(contentsOf: file), data)
     }
 
+    @MainActor func testDiscoveryConnectsReturnedDeviceAndClearsOnDisconnect() async {
+        let discovery = CameraDiscovery()
+        await discovery.search()
+        guard case .results(let devices) = discovery.state else {
+            return XCTFail("Expected discovery results")
+        }
+        XCTAssertEqual(devices.count, 2)
+        XCTAssertEqual(Set(devices.map(\.id)).count, 2)
+        let camera = Simulation()
+        camera.start(device: devices[1])
+        XCTAssertTrue(camera.active)
+        XCTAssertEqual(camera.detectedCamera, devices[1])
+        camera.stop()
+        XCTAssertFalse(camera.active)
+        XCTAssertNil(camera.detectedCamera)
+    }
+
     @MainActor func testSimulationReadbackAndUnselectedValues() async {
         let camera = Simulation()
         camera.start()

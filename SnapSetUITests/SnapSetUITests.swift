@@ -38,6 +38,23 @@ final class SnapSetUITests: XCTestCase {
 
 extension SnapSetUITests {
     @MainActor
+    func testDiscoveryConnectsIdentifiedCamera() {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments = ["-isolatedUITest"]
+        app.launch()
+        app.tabBars.buttons["카메라"].tap()
+        app.buttons["discover-cameras"].tap()
+        let discovered = app.buttons["connect-demo-2"]
+        XCTAssertTrue(discovered.waitForExistence(timeout: 4))
+        discovered.tap()
+        let model = app.descendants(matching: .any)["recognized-model"].firstMatch
+        XCTAssertTrue(model.waitForExistence(timeout: 4))
+        XCTAssertEqual(model.value as? String, "Sony α7 IV")
+        XCTAssertEqual(app.descendants(matching: .any)["demo-connection-status"].firstMatch.value as? String, "모의 연결됨")
+    }
+
+    @MainActor
     func testQuickSimulationFailureAndRecovery() {
         continueAfterFailure = false
         let app = XCUIApplication()

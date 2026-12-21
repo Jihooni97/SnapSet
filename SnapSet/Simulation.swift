@@ -34,6 +34,7 @@ struct Outcome: Identifiable {
 @MainActor @Observable
 final class Simulation {
     private(set) var active = false
+    private(set) var detectedCamera: DiscoveredCamera?
     private(set) var applied: Preset?
     private(set) var transport = MockTransport()
     private(set) var running = false
@@ -45,10 +46,15 @@ final class Simulation {
     var canRestore: Bool { backup != nil && !running }
     var values: Settings { transport.read() }
 
-    func start() { active = true }
+    func start(device: DiscoveredCamera? = nil) {
+        guard !active else { return }
+        detectedCamera = device
+        active = true
+    }
     func stop() {
         guard !running else { return }
         active = false
+        detectedCamera = nil
         applied = nil
         backup = nil
         previous = nil
